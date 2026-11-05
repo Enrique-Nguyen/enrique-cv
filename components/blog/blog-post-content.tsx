@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { type BlogPost } from "@/lib/data";
 import { useLanguage } from "@/lib/language-context";
+import { formatPostDate } from "@/lib/utils";
 import { BlogCard } from "@/components/blog/blog-card";
 
 interface BlogPostContentProps {
@@ -54,24 +55,21 @@ function CodeBlock({ className, children }: { className?: string; children: Reac
 }
 
 export function BlogPostContent({ post, relatedPosts = [] }: BlogPostContentProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [copied, setCopied] = useState(false);
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("vi-VN", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
 
   const readTime = Math.ceil(post.content.split(/\s+/).length / 200);
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const copyLink = async () => {
+    try {
+      // navigator.clipboard chỉ có trên HTTPS/localhost và có thể bị người dùng từ chối
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      console.error("Không thể copy link:", error);
+    }
   };
 
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -123,7 +121,7 @@ export function BlogPostContent({ post, relatedPosts = [] }: BlogPostContentProp
             <div className="flex items-center gap-2">
               <Calendar className="h-4 w-4" />
               <span>
-                {t("blog.publishedOn")} {formatDate(post.created_at)}
+                {t("blog.publishedOn")} {formatPostDate(post.created_at, language)}
               </span>
             </div>
             <div className="flex items-center gap-2">

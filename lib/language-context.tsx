@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useSyncExternalStore, ReactNode } from "react";
 import { Language, t as translate } from "./translations";
 
 interface LanguageContextType {
@@ -11,34 +11,61 @@ interface LanguageContextType {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("vi");
-  const [mounted, setMounted] = useState(false);
+const STORAGE_KEY = "language";
+const DEFAULT_LANGUAGE: Language = "vi";
+const SUPPORTED: Language[] = ["vi", "en", "ja"];
 
-  useEffect(() => {
-    setMounted(true);
-    // Load saved language from localStorage
-    const savedLang = localStorage.getItem("language") as Language;
-    if (savedLang && ["vi", "en", "ja"].includes(savedLang)) {
-      setLanguageState(savedLang);
+// Store nhỏ đồng bộ ngôn ngữ với localStorage (dùng cho useSyncExternalStore)
+const listeners = new Set<() => void>();
+// Dự phòng khi localStorage bị chặn (private mode, cookie bị tắt...)
+let memoryLanguage: Language = DEFAULT_LANGUAGE;
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  // Đồng bộ khi đổi ngôn ngữ ở tab khác
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getSnapshot(): Language {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY) as Language | null;
+    return saved && SUPPORTED.includes(saved) ? saved : memoryLanguage;
+  } catch {
+    return memoryLanguage;
+  }
+}
+
+// Server và lần hydrate đầu luôn dùng ngôn ngữ mặc định để tránh hydration mismatch
+function getServerSnapshot(): Language {
+  return DEFAULT_LANGUAGE;
+}
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+  const language = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  const setLanguage = useCallback((lang: Language) => {
+    memoryLanguage = lang;
+    try {
+      localStorage.setItem(STORAGE_KEY, lang);
+    } catch {
+      // localStorage bị chặn: chỉ giữ ngôn ngữ trong bộ nhớ của tab hiện tại
     }
+    listeners.forEach((listener) => listener());
   }, []);
 
-  const setLanguage = (lang: Language) => {
-    setLanguageState(lang);
-    localStorage.setItem("language", lang);
-  };
+  const t = useCallback((key: string) => translate(key, language), [language]);
 
-  const t = (key: string) => translate(key, language);
-
-  // Prevent hydration mismatch by rendering a loading state
-  if (!mounted) {
-    return (
-      <LanguageContext.Provider value={{ language: "vi", setLanguage, t }}>
-        {children}
-      </LanguageContext.Provider>
-    );
-  }
+  // Giữ thuộc tính lang của <html> khớp với ngôn ngữ đang chọn (SEO, trình đọc màn hình)
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
 
   return (
     <LanguageContext.Provider value={{ language, setLanguage, t }}>

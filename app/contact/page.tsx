@@ -169,9 +169,14 @@ interface ContactChannel {
 function ContactCard({ channel }: { channel: ContactChannel }) {
   const { t } = useLanguage();
   const Icon = channel.icon;
-  
+  // Chỉ mở tab mới cho link web; mailto:/tel: mở thẳng ứng dụng, không để lại tab trống
+  const isWebLink = channel.href.startsWith("http");
+
   return (
-    <Link href={channel.href} target="_blank">
+    <Link
+      href={channel.href}
+      {...(isWebLink ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+    >
       <Card className={`group cursor-pointer border-2 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${channel.color} hover:text-white`}>
         <CardContent className="p-6">
           <div className="flex items-start gap-4">

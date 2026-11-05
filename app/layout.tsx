@@ -16,7 +16,11 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "My portfolio",
+  metadataBase: new URL("https://enriquenguyen.id.vn"),
+  title: {
+    default: "My portfolio",
+    template: "%s | My portfolio",
+  },
   description: "Welcome to my personal portfolio website.",
 };
 
@@ -26,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="vi" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >

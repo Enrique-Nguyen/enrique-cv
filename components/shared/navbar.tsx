@@ -92,7 +92,7 @@ export default function Navbar() {
                  {/* Footer with Language Selector */}
                  <div className="mt-auto p-4 border-t border-border/40">
                    <div className="flex items-center justify-between">
-                     <span className="text-sm text-muted-foreground">{t("navbar.about").includes("About") ? "Language" : t("navbar.about").includes("自己") ? "言語" : "Ngôn ngữ"}</span>
+                     <span className="text-sm text-muted-foreground">{t("navbar.language")}</span>
                      <LanguageSelector />
                    </div>
                  </div>

@@ -46,6 +46,11 @@ export const translations = {
       en: "Download CV",
       ja: "履歴書ダウンロード",
     },
+    language: {
+      vi: "Ngôn ngữ",
+      en: "Language",
+      ja: "言語",
+    },
   },
 
   // Hero Section

@@ -29,6 +29,25 @@ export interface BlogPost {
 // API Base URL
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
+// next/image chỉ được cấu hình cho ảnh HTTPS (next.config.ts); URL khác sẽ làm lỗi render,
+// nên bỏ cover_image không hợp lệ ngay khi nhận dữ liệu từ API
+function isHttpsUrl(value: unknown): value is string {
+  if (typeof value !== "string") return false;
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function normalizePost(post: BlogPost): BlogPost {
+  return {
+    ...post,
+    tags: Array.isArray(post.tags) ? post.tags : [],
+    cover_image: isHttpsUrl(post.cover_image) ? post.cover_image : undefined,
+  };
+}
+
 // Fetch all blog posts
 export async function getBlogPosts(): Promise<BlogPost[]> {
   try {
@@ -36,7 +55,8 @@ export async function getBlogPosts(): Promise<BlogPost[]> {
       next: { revalidate: 60 }, // Revalidate every 60 seconds
     });
     if (!res.ok) return [];
-    return res.json();
+    const posts: BlogPost[] = await res.json();
+    return posts.map(normalizePost);
   } catch (error) {
     console.error("Failed to fetch blog posts:", error);
     return [];
@@ -48,11 +68,11 @@ export async function getBlogPostBySlug(
   slug: string,
 ): Promise<BlogPost | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/posts/${slug}`, {
+    const res = await fetch(`${API_BASE_URL}/api/posts/${encodeURIComponent(slug)}`, {
       next: { revalidate: 60 },
     });
     if (!res.ok) return null;
-    return res.json();
+    return normalizePost(await res.json());
   } catch (error) {
     console.error("Failed to fetch blog post:", error);
     return null;

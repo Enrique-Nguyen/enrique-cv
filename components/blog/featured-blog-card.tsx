@@ -11,22 +11,15 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { type BlogPost } from "@/lib/data";
 import { useLanguage } from "@/lib/language-context";
+import { formatPostDate } from "@/lib/utils";
 
 interface FeaturedBlogCardProps {
   post: BlogPost;
 }
 
 export function FeaturedBlogCard({ post }: FeaturedBlogCardProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("vi-VN", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
 
   const readTime = Math.ceil(post.content.split(/\s+/).length / 200);
 
@@ -77,7 +70,7 @@ export function FeaturedBlogCard({ post }: FeaturedBlogCardProps) {
             <div className="flex items-center gap-6 text-sm text-muted-foreground mt-auto pt-4 border-t border-border/50">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-primary" />
-                <span className="font-medium">{formatDate(post.created_at)}</span>
+                <span className="font-medium">{formatPostDate(post.created_at, language)}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-primary" />
