@@ -64,7 +64,7 @@ export default function HeroSection() {
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Button>
           </Link>
-          <Link href="/resume.pdf" target="_blank">
+          <Link href="/nguyen-phu-nguyen-cv.pdf" target="_blank">
             <Button size="lg" variant="outline" className="w-full sm:w-auto group hover:bg-primary/5 transition-all duration-300">
               <Download className="mr-2 h-4 w-4 transition-transform group-hover:-translate-y-0.5" />
               {t("hero.downloadCV")}

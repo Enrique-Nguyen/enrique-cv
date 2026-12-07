@@ -90,6 +90,15 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    title: "DX-Desk",
+    description:
+      "Dự án dự thi Olympic phần mềm mã nguồn mở - Hệ thống IT service desk nội bộ: tiếp nhận ticket, theo dõi SLA, tự động hoá quy trình và trợ lý AI phân quyền theo vai trò.",
+    tags: ["React", "NestJS", "PostgreSQL", "Keycloak", "n8n", "Docker"],
+    imageUrl: "/images/anh-tam.png",
+    repoUrl: "https://github.com/TLU-OpenCoreSQN/dx-desk",
+    demoUrl: "https://desk.nvquyen.id.vn",
+  },
+  {
     title: "ClassPal Mobile App",
     description:
       "Bài tập lớn môn Phát triển ứng dụng di động - Ứng dụng quản lý học tập cho sinh viên.",
